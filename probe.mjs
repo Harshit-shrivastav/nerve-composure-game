@@ -1,0 +1,23 @@
+import { SmartSpectraSDK, breathingMetrics, cardioMetrics, decodeMetrics } from '@smartspectra/node-sdk';
+const sdk = new SmartSpectraSDK({ apiKey: process.env.SMARTSPECTRA_API_KEY, requestedMetrics: [...breathingMetrics, ...cardioMetrics], logLevel: 3 });
+let pulse=null, breath=null, hrv=null, val='';
+sdk.on('processingStatus', s=>console.log('STATUS', s, new Date().toISOString().slice(11,19)));
+sdk.on('validationStatus', (c,ts,h)=>{val=(h||'code '+c);});
+sdk.on('metrics', (buf)=>{const m=decodeMetrics(buf); if(Buffer.isBuffer(m))return;
+  const p=m.cardio?.pulseRate?.at(-1); const b=m.breathing?.rate?.at(-1); const h=m.cardio?.hrv?.at(-1);
+  if(p)pulse={v:p.value,c:p.confidence,s:p.stable}; if(b)breath={v:b.value,c:b.confidence}; if(h)hrv={r:h.rmssd,c:h.confidence};});
+sdk.on('error',(c,m,r)=>console.log('ERROR',c,m,r));
+sdk.useFile(process.argv[2], { interframeDelayMs: 40 });
+const dur = Number(process.argv[3]||80);
+sdk.start();
+const t0=Date.now();
+const iv=setInterval(()=>{
+  const el=((Date.now()-t0)/1000).toFixed(0);
+  console.log(`${el}s pulse=${pulse?pulse.v.toFixed(1)+'±'+pulse.c.toFixed(0):'-'} breath=${breath?breath.v.toFixed(1):'-'} hrv=${hrv?hrv.r.toFixed(0):'-'} val=${val}`);
+}, 5000);
+await new Promise(r=>setTimeout(r, dur*1000));
+clearInterval(iv);
+await sdk.stopAsync();
+console.log('END');
+await sdk.destroy();
+process.exit(0);

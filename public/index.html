@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nerve — a composure game</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="icon" href="/favicon.svg" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">◉</span>
+        <span class="brand-name">NERVE</span>
+        <span class="brand-tag">composure training</span>
+      </div>
+      <div class="topbar-right">
+        <span class="chip" id="sourceChip">source: —</span>
+        <span class="chip" id="linkChip"><span class="dot" id="linkDot"></span><span id="linkText">connecting</span></span>
+      </div>
+    </header>
+
+    <main>
+      <!-- ------------------------------------------------------------ intro -->
+      <section class="screen active" id="screen-intro">
+        <div class="intro-grid">
+          <div class="intro-copy">
+            <h1>Keep your pulse down<br />while the clock runs.</h1>
+            <p class="lede">
+              Nerve reads your pulse, breathing and heart-rate variability from your camera — no wearable,
+              no strap — and turns them into a game. Hold your composure through pressure drills, then earn
+              your points back by slowing your breathing.
+            </p>
+            <ol class="steps">
+              <li><b>Baseline.</b> Forty-five quiet seconds so the app learns your resting numbers.</li>
+              <li><b>Drills.</b> Answer under a shrinking clock. Points accrue while your pulse stays near rest.</li>
+              <li><b>Recovery.</b> Follow the breathing pacer to bring your rate back down and bank a multiplier.</li>
+            </ol>
+            <div class="consent">
+              <h2>Camera and data</h2>
+              <ul>
+                <li>Video stays inside this app. Frames are measured on-device and are never recorded, saved or uploaded.</li>
+                <li>The only network traffic is the SmartSpectra SDK checking your API key with Presage; metrics are computed locally.</li>
+                <li>Session numbers live in this page's memory and disappear when you close it. Nothing is stored.</li>
+                <li>Wellness only. Not a medical device, not a diagnosis, and it makes no treatment claims.</li>
+              </ul>
+            </div>
+            <div class="intro-actions">
+              <button class="btn primary" id="btnBegin">I understand — begin</button>
+              <button class="btn ghost" id="btnShort">Short drill (about two minutes)</button>
+            </div>
+          </div>
+          <aside class="intro-side">
+            <div class="preview-card">
+              <div class="preview-frame" id="introPreview">
+                <canvas id="introCanvas" width="640" height="400"></canvas>
+                <div class="preview-placeholder" id="introPlaceholder">
+                  <span class="preview-icon">◎</span>
+                  <span>Camera preview starts with the baseline</span>
+                </div>
+              </div>
+              <div class="preview-meta" id="previewMeta">Nothing is recorded</div>
+            </div>
+            <div class="fact-card">
+              <div class="fact-label">Why pulse</div>
+              <p>
+                Pulse and breathing react to pressure before you notice it. Camera-based sensing measures tiny
+                colour changes in your skin, so the game can see the effort you are hiding.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------------------ play -->
+      <section class="screen" id="screen-play">
+        <div class="play-grid">
+          <div class="stage">
+            <div class="stage-head">
+              <span class="phase" id="phaseName">Baseline</span>
+              <span class="phase-hint" id="phaseHint">Sit still. Breathe normally.</span>
+            </div>
+
+            <div class="preview-frame tall" id="playPreview">
+              <canvas id="playCanvas" width="960" height="540"></canvas>
+              <div class="preview-placeholder" id="playPlaceholder">
+                <span class="preview-icon">◎</span>
+                <span id="previewNote">Camera frames stay on this device</span>
+              </div>
+              <div class="quality" id="qualityBadge">waiting for signal</div>
+            </div>
+
+            <div class="wave-wrap">
+              <canvas id="wave" width="900" height="140"></canvas>
+              <div class="wave-legend"><span class="lg-pulse">pulse waveform</span><span class="lg-breath">breathing</span></div>
+            </div>
+
+            <div class="stressor" id="stressor">
+              <div class="stressor-prompt" id="stressorPrompt">Get comfortable.</div>
+              <div class="stressor-input-row">
+                <input id="answer" inputmode="numeric" autocomplete="off" placeholder="answer" disabled />
+                <button class="btn small" id="btnAnswer" disabled>Enter</button>
+              </div>
+              <div class="timerbar"><div class="timerbar-fill" id="timerFill"></div></div>
+            </div>
+          </div>
+
+          <aside class="hud">
+            <div class="metric big">
+              <div class="metric-label">Pulse</div>
+              <div class="metric-value"><span id="pulseVal">—</span><span class="unit">bpm</span></div>
+              <div class="metric-sub" id="pulseSub">measuring…</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Breathing</div>
+              <div class="metric-value small"><span id="breathVal">—</span><span class="unit">/min</span></div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">HRV (RMSSD)</div>
+              <div class="metric-value small"><span id="hrvVal">—</span><span class="unit">ms</span></div>
+            </div>
+            <div class="score-card">
+              <div class="metric-label">Score</div>
+              <div class="score-value" id="scoreVal">0</div>
+              <div class="score-row"><span>streak</span><b id="streakVal">0</b><span>×</span><b id="multVal">1.0</b></div>
+            </div>
+            <div class="pressure-card">
+              <div class="metric-label">Pressure</div>
+              <div class="pressure-track"><div class="pressure-fill" id="pressureFill"></div></div>
+              <div class="pressure-note" id="pressureNote">baseline first</div>
+            </div>
+            <button class="btn ghost small" id="btnEnd">End session</button>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ----------------------------------------------------------- result -->
+      <section class="screen" id="screen-result">
+        <div class="result-card">
+          <div class="result-label">Composure score</div>
+          <div class="result-score" id="resultScore">0</div>
+          <div class="result-rating" id="resultRating">—</div>
+          <div class="result-grid">
+            <div><span>Resting pulse</span><b id="rRest">—</b></div>
+            <div><span>Peak rise</span><b id="rPeak">—</b></div>
+            <div><span>Resting breathing</span><b id="rBreath">—</b></div>
+            <div><span>Drill breathing</span><b id="rDrillBreath">—</b></div>
+          </div>
+          <p class="result-note" id="resultNote"></p>
+          <button class="btn primary" id="btnAgain">Run it again</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>SmartSpectra SDK · metrics computed on-device</span>
+      <span id="footErr"></span>
+    </footer>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

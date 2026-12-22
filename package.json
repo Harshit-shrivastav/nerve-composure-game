@@ -1,0 +1,21 @@
+{
+  "name": "nerve-composure-game",
+  "version": "1.0.0",
+  "private": false,
+  "description": "A composure game that reads your pulse and breathing from a camera with the Presage SmartSpectra SDK",
+  "main": "server.js",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js --source camera",
+    "demo": "node server.js --source file --file ./demo/clip.mp4",
+    "shoot": "node scripts/shoot.mjs"
+  },
+  "dependencies": {
+    "@smartspectra/node-sdk": "^3.5.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}
