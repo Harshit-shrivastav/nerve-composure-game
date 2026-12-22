@@ -3,7 +3,7 @@
 
 const PHASES = {
   full: { baseline: 45, drill: 60, drillGap: 12, recovery: 30, drills: 2 },
-  short: { baseline: 40, drill: 25, drillGap: 8, recovery: 15, drills: 2 },
+  short: { baseline: 35, drill: 15, drillGap: 5, recovery: 10, drills: 2 },
 };
 
 const VALIDATION_TEXT = {
